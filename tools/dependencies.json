@@ -1,0 +1,57 @@
+{
+  "client": {
+    "url": "https://launcher.mojang.com/v1/objects/43db9b498cb67058d2e12d394e6507722e71bb45/client.jar",
+    "sha256": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+    "sha1": "43db9b498cb67058d2e12d394e6507722e71bb45"
+  },
+  "core": {
+    "b-asm-analysis.jar": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.6/asm-analysis-9.6.jar",
+      "sha256": "d92832d7c37edc07c60e2559ac6118b31d642e337a6671edcb7ba9fae68edbbb"
+    },
+    "b-asm-commons.jar": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.6/asm-commons-9.6.jar",
+      "sha256": "7aefd0d5c0901701c69f7513feda765fb6be33af2ce7aa17c5781fc87657c511"
+    },
+    "b-asm-tree.jar": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.6/asm-tree-9.6.jar",
+      "sha256": "c43ecf17b539c777e15da7b5b86553b377e2d39a683de6285567d5283888e7ef"
+    },
+    "b-asm-util.jar": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.6/asm-util-9.6.jar",
+      "sha256": "c635a7402f4aa9bf66b2f4230cea62025a0fe1cd63e8729adefc9b1994fac4c3"
+    },
+    "b-asm.jar": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.6/asm-9.6.jar",
+      "sha256": "3c6fac2424db3d4a853b669f4e3d1d9c3c552235e19a319673f887083c2303a1"
+    },
+    "b-sponge-mixin.jar": {
+      "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.12.5+mixin.0.8.5/sponge-mixin-0.12.5+mixin.0.8.5.jar",
+      "sha256": "43d46bce43e1df1210970ce2e8610c4f617bb4173093eae975f7abd4de1bf0fa"
+    },
+    "bload.jar": {
+      "url": "https://maven.glass-launcher.net/babric/babric/fabric-loader/0.15.6-babric.2/fabric-loader-0.15.6-babric.2.jar",
+      "sha256": "54c217a622528806fb8ec60e0eb36b3743214213f94c697adeca8e1430d57b84"
+    },
+    "inter.jar": {
+      "url": "https://maven.glass-launcher.net/babric/babric/intermediary/b1.7.3/intermediary-b1.7.3.jar",
+      "sha256": "25b3f2b1efa1b9c5ec4b2fb0de6be7e1a5a031df70d6a48605d31b26262ad426"
+    },
+    "jinput-2.0.5.jar": {
+      "url": "https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar",
+      "sha256": "79b5a4f5829e1a49a415711f7fb8eb5b9ad22defa72929fda2da96ec30d3f018"
+    },
+    "jutils-1.0.0.jar": {
+      "url": "https://libraries.minecraft.net/net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "sha256": "c3334ff39cf0ab3b54925619101054c90098b7c733b1e7834c7b75e4c41e84a5"
+    },
+    "lwjgl-util.jar": {
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl_util/2.9.3/lwjgl_util-2.9.3.jar",
+      "sha256": "6f4a261384e1688a3359420efce5275c8693b822a8c6eaa1e20d5cc126a51571"
+    },
+    "lwjgl.jar": {
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl/2.9.3/lwjgl-2.9.3.jar",
+      "sha256": "527d509f60132e5b2653c7fc0f8cf299d6f698f4a8013342bef47705dc57ed3f"
+    }
+  }
+}

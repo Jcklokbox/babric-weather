@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "babricweather",
+  "version": "1.0.0",
+  "name": "Babric Weather",
+  "description": "Locally lit snowflakes and rain streaks for Minecraft Beta 1.7.3. Client visuals only.",
+  "environment": "client",
+  "mixins": ["babricweather.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.6-babric.1",
+    "minecraft": "1.0.0-beta.7.3",
+    "java": ">=17"
+  }
+}
