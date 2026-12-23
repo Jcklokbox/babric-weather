@@ -206,6 +206,7 @@ def main():
     if not matches(client, PINS["client"]):
         raise RuntimeError("--client must point to the unmodified official b1.7.3 client JAR (SHA-1 43db9b498cb67058d2e12d394e6507722e71bb45).")
     core = fetch_group("core", opts.offline)
+    optional = fetch_group("compileOnly", opts.offline)
     version = json.loads((MAIN / "resources" / "fabric.mod.json").read_text(encoding="utf-8"))["version"]
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9.+-]*", version):
         raise RuntimeError("fabric.mod.json must declare a concrete, valid release version.")
@@ -213,7 +214,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="work-", dir=SCRATCH) as scratch:
         work = Path(scratch)
         mapped = remap(java, javac, client, core, work)
-        compile_cp = [mapped, core["lwjgl.jar"], core["bload.jar"], core["b-sponge-mixin.jar"]]
+        compile_cp = [mapped, core["lwjgl.jar"], core["bload.jar"], core["b-sponge-mixin.jar"], *optional.values()]
         compiled = work / "main-classes"
         compile_java(javac, compiled, (MAIN / "java").rglob("*.java"), compile_cp)
         jar(product, under(compiled), under(MAIN / "resources"))

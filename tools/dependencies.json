@@ -53,5 +53,11 @@
       "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl/2.9.3/lwjgl-2.9.3.jar",
       "sha256": "527d509f60132e5b2653c7fc0f8cf299d6f698f4a8013342bef47705dc57ed3f"
     }
+  },
+  "compileOnly": {
+    "modmenu-beta.jar": {
+      "url": "https://cdn.modrinth.com/data/6v8kVRE3/versions/YFZrfL26/modmenu-1.8.5-beta.11.jar",
+      "sha256": "2f1be3d7848409ca02b4513d2c05ed6869e442a5f88d4911f293cd6ed9acb78b"
+    }
   }
 }

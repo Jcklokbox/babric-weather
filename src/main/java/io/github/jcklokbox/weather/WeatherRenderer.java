@@ -1,6 +1,7 @@
 package io.github.jcklokbox.weather;
 
 import net.minecraft.class_18;
+import net.minecraft.class_17;
 import net.minecraft.class_67;
 import net.minecraft.class_76;
 import net.minecraft.class_127;
@@ -10,11 +11,17 @@ import org.lwjgl.BufferUtils;
 
 import java.awt.image.BufferedImage;
 import java.nio.FloatBuffer;
+import java.util.function.IntBinaryOperator;
+import java.util.function.IntToDoubleFunction;
 
 import static org.lwjgl.opengl.GL11.*;
 
 /** The only adapter between the analytical field, Beta, and LWJGL 2. */
 public final class WeatherRenderer implements WeatherField.Scene {
+    public static boolean enabled() { return WeatherSettings.get().enabled(); }
+    private final SnowMaterial material = new SnowMaterial();
+    private boolean smooth;
+    private int terrainDarkness;
     private final WeatherField field = new WeatherField();
     private final FloatBuffer matrix = BufferUtils.createFloatBuffer(16);
     private final float[] view = new float[16];
@@ -35,17 +42,51 @@ public final class WeatherRenderer implements WeatherField.Scene {
         double z = lerp(camera.field_1639, camera.field_1602, delta);
         int x0 = (int) Math.floor(x) - radius, z0 = (int) Math.floor(z) - radius;
 
+        world = renderWorld;
+        try {
+            double time = Integer.toUnsignedLong(ticks) + (double) delta;
+            float thunder = world.method_213(delta);
+            smooth = client.field_2824.field_1466;
+            terrainDarkness = TerrainLight.darkness(world);
+            biomes = world.method_1781().method_1788(x0, z0, side, side);
+            WeatherSettings settings = WeatherSettings.get();
+            drawField(client,x,y,z,time,radius,intensity,settings.snow().strength(time, thunder),settings.rain().strength(time, thunder));
+        } finally { biomes=null; world=null; }
+    }
+
+    // Historical rendering uses the very same field, shared geometry, atlas, GL state
+    // and material as live precipitation. Its terrain provider has no live World.
+    private IntBinaryOperator historicClimate, historicRoof;
+    private IntToDoubleFunction historicLight, historicLayer;
+    private int hx,hy,hz,hRadius;
+    void history(Minecraft client,double x,double y,double z,double time,int radius,boolean smooth,
+                 float intensity,float snow,float rain,IntBinaryOperator climate,IntBinaryOperator roof,
+                 IntToDoubleFunction light,IntToDoubleFunction layer) {
+        this.smooth=smooth; hx=(int)Math.floor(x); hy=(int)Math.floor(y); hz=(int)Math.floor(z); hRadius=radius;
+        historicClimate=climate;historicRoof=roof;historicLight=light;historicLayer=layer;
+        try { drawField(client,x,y,z,time,radius,intensity,snow,rain); }
+        finally { historicClimate=null;historicRoof=null;historicLight=null;historicLayer=null; }
+    }
+    private int histKey(int x,int y,int z){return ((x-hx)&255)<<16 | ((y-hy)&255)<<8 | ((z-hz)&255);}
+    private void drawField(Minecraft client,double x,double y,double z,double time,int radius,float intensity,float snowFront,float rainFront) {
         glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_TEXTURE_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT);
         glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
         try {
-            world = renderWorld;
-            biomes = world.method_1781().method_1788(x0, z0, side, side);
+            material.update(client.field_2768.field_1175);
             readView();
             if (textures != client.field_2814) {
                 atlas = client.field_2814.method_1088(makeAtlas());
                 textures = client.field_2814;
             }
 
+            // The snow is already lit in the vertex colour. Inherited fixed-
+            // function lighting or GL_REPLACE must not overwrite that colour.
+            glDisable(GL_LIGHTING);
+            glEnable(GL_TEXTURE_2D);
+            glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+            glEnable(GL_ALPHA_TEST);
+            glEnable(GL_DEPTH_TEST);
+            glDepthMask(true);
             glDisable(GL_CULL_FACE);
             glEnable(GL_BLEND);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -56,31 +97,47 @@ public final class WeatherRenderer implements WeatherField.Scene {
             mesh = class_67.field_2054;
             mesh.method_1695();
             try {
-                field.draw(this, x, y, z, Integer.toUnsignedLong(ticks) + (double) delta, radius, intensity);
+                field.draw(this,x,y,z,time,radius,intensity,snowFront,rainFront);
             } finally {
                 mesh.method_1685();
             }
         } finally {
             mesh = null;
-            biomes = null;
-            world = null;
+
             glPopClientAttrib();
             glPopAttrib();
         }
     }
 
     @Override public int climate(int column) {
+        if(historicClimate!=null){int side=2*hRadius+1;return Math.max(0,historicClimate.applyAsInt(hx+column/side-hRadius,hz+column%side-hRadius));}
         class_153 biome = biomes[column];
         return (biome.method_793() ? WeatherField.SNOW : 0) | (biome.method_794() ? WeatherField.RAIN : 0);
     }
 
     @Override public int roof(int x, int z) {
+        if(historicRoof!=null)return historicRoof.applyAsInt(x,z);
         // Vanilla's actual motion-blocking/fluid surface, not the opaque-block heightmap.
         return world.method_239(x, 64, z) ? world.method_228(x, z) : Integer.MAX_VALUE;
     }
 
-    @Override public float light(int x, int y, int z) {
-        return world.method_1782(x, y, z);
+    @Override public boolean loaded(int x, int z) { return historicClimate!=null ? historicClimate.applyAsInt(x,z)>=0 : world.method_239(x, 64, z); }
+
+    @Override public boolean smoothSnow() { return smooth; }
+
+    @Override public float layer(int x, int y, int z) {
+        if(historicLayer!=null)return (float)historicLayer.applyAsDouble(histKey(x,y,z));
+        return y >= 0 && y < 128 && world.method_1776(x, y, z) == class_17.field_1867.field_1915 ? .125f : 0;
+    }
+
+    @Override public float light(int x, int y, int z, boolean snow) {
+        if(historicLight!=null)return (float)historicLight.applyAsDouble(histKey(x,y,z));
+        if (terrainDarkness != world.field_202) {
+            return TerrainLight.seasonalSample(world, terrainDarkness, x, y, z);
+        }
+        // Both Beta's block renderer and StationAPI's Arsenic use this block
+        // method. It sees brightness overrides on the actual rendering path.
+        return snow ? class_17.field_1869.method_1604(world, x, y, z) : world.method_1782(x, y, z);
     }
 
     private void readView() {
@@ -113,8 +170,7 @@ public final class WeatherRenderer implements WeatherField.Scene {
     }
 
     @Override public void flake(float x, float y, float z, float size, int shape, float light, float alpha) {
-        float brightness = .06f + .65f * light + .29f * (float) Math.sqrt(light);
-        mesh.method_1690(brightness * .97f, brightness * .99f, brightness, alpha);
+        mesh.method_1690(light * material.red, light * material.green, light * material.blue, alpha);
         float r = size * .5f;
         // The three-pixel stars and one-pixel flecks only face the camera;
         // their centres, speeds, local illumination and sizes are all world-space.

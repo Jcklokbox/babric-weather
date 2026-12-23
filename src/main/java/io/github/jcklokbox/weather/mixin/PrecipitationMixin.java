@@ -22,7 +22,7 @@ abstract class PrecipitationMixin {
     @Redirect(method = "method_1847(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/class_18;method_221(F)F"), require = 1, allow = 1)
     private float babricWeather$draw(class_18 world, float delta) {
         float strength = world.method_221(delta);
-        if (strength <= 0 || Boolean.getBoolean("babricweather.vanilla")) return strength;
+        if (strength <= 0 || Boolean.getBoolean("babricweather.vanilla") || !WeatherRenderer.enabled()) return strength;
         if (babricWeather$renderer == null) babricWeather$renderer = new WeatherRenderer();
         babricWeather$renderer.draw(field_2349, world, field_2351, delta, strength);
         return 0;
